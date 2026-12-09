@@ -127,7 +127,9 @@ document.addEventListener('DOMContentLoaded', async function () {
                         p_company_name: meta.company_name,
                         p_admin_name: meta.admin_name,
                         p_tax_id: meta.tax_id || null,
-                        p_plan_id: Number(meta.plan_id || 1)
+                        p_plan_id: Number(meta.plan_id || 1),
+                        p_payment_method: meta.payment_method || 'trial',
+                        p_payment_reference: meta.payment_reference || null
                     });
                     sessionRes = await core.establishSingleSession();
                 } else {

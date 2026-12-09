@@ -84,7 +84,34 @@ Por segurança, nenhuma senha vem fixa no código. Para criar a sua conta de **D
 
 ---
 
-## 6. SEO Orgânico & Indexação no Google (`nexohr.pt`)
+## 6. Configurar Pagamentos Mensais, Corte Automático e Email de Suporte
+
+### 6.1 Recebimentos Mensais & Corte Automático por Falta de Pagamento
+* **Configuração no Admin (`https://nexohr.pt/app/#/vendor/settings`):**
+  * Defina o **IBAN SEPA**, **MB Way**, **Beneficiário** e **Dias de Tolerância** (por omissão `3` dias).
+  * Para cobrança recorrente automática por **Cartão / Débito Direto SEPA**, crie um *Payment Link* mensal no **Stripe** para cada plano (`Starter`, `Business`, `Enterprise`) e cole o link em **Links de Subscrição Mensal Automática** no painel Admin.
+* **Corte Automático:**
+  * Qualquer empresa em plano pago sem pagamento confirmado ou com mensalidade vencida após os dias de tolerância passa automaticamente a `suspended` (validado no servidor PostgreSQL em `enforce_company_billing_status()` e bloqueado via RLS em `is_company_active()`).
+  * Enquanto suspensa, a empresa apenas acede a **Conta & Pagamentos** (para pagar/enviar comprovativo) e ao **Suporte**.
+* **Ativação Automática via Webhook Stripe (opcional, recomendado):**
+  ```bash
+  supabase functions deploy stripe-webhook --no-verify-jwt --project-ref onwwrerrweltcronnzlz
+  supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_... --project-ref onwwrerrweltcronnzlz
+  ```
+  Aponte o Webhook do Stripe para: `https://onwwrerrweltcronnzlz.supabase.co/functions/v1/stripe-webhook` (eventos: `checkout.session.completed`, `invoice.payment_succeeded`, `invoice.payment_failed`, `customer.subscription.deleted`).
+
+### 6.2 Portal de Suporte (Tickets + Chat por Empresa + Email ao Admin)
+1. No painel Admin (`#/vendor/settings`), preencha **Email do Admin para Receber Tickets** (ex.: `suporte@nexohr.pt`) e/ou **Webhook Opcional**.
+2. Para envio automático de email via **Resend** (plano gratuito até 3.000 emails/mês), faça deploy da Edge Function incluída:
+   ```bash
+   supabase functions deploy notify-support-ticket --project-ref onwwrerrweltcronnzlz
+   supabase secrets set RESEND_API_KEY=re_... SUPPORT_FROM_EMAIL="NexoHR Suporte <suporte@nexohr.pt>" --project-ref onwwrerrweltcronnzlz
+   ```
+3. Cada empresa possui o seu portal isolado em `#/company/support` e chat em tempo real por ticket em `#/company/support/{id}`; o administrador responde a partir de `#/vendor/support/{id}`.
+
+---
+
+## 7. SEO Orgânico & Indexação no Google (`nexohr.pt`)
 
 1. Aceda ao **Google Search Console** e adicione a propriedade `https://nexohr.pt` (validação via registo TXT no Cloudflare).
 2. Submeta o sitemap: **`https://nexohr.pt/sitemap.xml`**.

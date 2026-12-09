@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://onwwrerrweltcronnzlz.supabase.co; base-uri 'self'; form-action 'self';">
     <title>Criar Conta de Empresa (30 Dias Grátis) — NexoHR</title>
-    <meta name="description" content="Registe a sua empresa no NexoHR em segundos com 30 dias grátis. Gestão de RH, férias, feriados, despesas e mapa de KM.">
+    <meta name="description" content="Registe a sua empresa no NexoHR em segundos com 30 dias grátis ou escolha o seu plano mensal. Gestão de RH, férias, feriados, despesas e mapa de KM.">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#00abc1">
     <link rel="canonical" href="https://nexohr.pt/create-account/">
@@ -24,7 +24,7 @@
         </a>
         <h2 style="font-size:26px;font-weight:400;margin:0 0 14px;">Comece a gerir a sua empresa hoje</h2>
         <p style="opacity:0.9;font-size:15px;max-width:420px;line-height:1.6;">
-            Provisionamento imediato do seu ambiente isolado com 30 dias grátis, configurações de férias, feriados, mapa de KM e controlo de acesso único.
+            Provisionamento imediato do seu ambiente isolado com 30 dias grátis no plano experimental, ou subscrição mensal flexível com pagamento recorrente por Cartão, SEPA, MB Way ou Transferência.
         </p>
     </div>
 
@@ -46,12 +46,33 @@
             <div class="nx-field">
                 <label for="plan_id">Plano Inicial</label>
                 <select class="nx-select" id="plan_id" name="plan_id">
-                    <option value="1">Teste 30 Dias Grátis (até 15 colaboradores — 0,00 €/mês)</option>
-                    <option value="2">Starter (até 25 colaboradores — 29,00 €/mês)</option>
-                    <option value="3">Business (até 100 colaboradores — 79,00 €/mês)</option>
-                    <option value="4">Enterprise (até 1000 colaboradores — 199,00 €/mês)</option>
+                    <option value="1" data-price="0">Teste 30 Dias Grátis (até 15 colaboradores — 0,00 €/mês)</option>
+                    <option value="2" data-price="29">Starter (até 25 colaboradores — 29,00 €/mês)</option>
+                    <option value="3" data-price="79">Business (até 100 colaboradores — 79,00 €/mês)</option>
+                    <option value="4" data-price="199">Enterprise (até 1000 colaboradores — 199,00 €/mês)</option>
                 </select>
             </div>
+
+            <div id="payment-method-box" style="display:none;background:#f7fbfc;border:1px solid #cce6eb;border-radius:8px;padding:14px 16px;margin-bottom:16px;">
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-primary-deep);margin-bottom:8px;">
+                    Meio de Pagamento Mensal Obrigatório (<span id="selected-plan-price">29,00 €</span>/mês)
+                </div>
+                <div class="nx-field" style="margin-bottom:10px;">
+                    <label for="payment_method">Como pretende pagar mensalmente? *</label>
+                    <select class="nx-select" id="payment_method" name="payment_method">
+                        <option value="stripe_card">Cartão de Crédito / Débito (Subscrição Mensal Automática)</option>
+                        <option value="sepa_debit">Débito Direto SEPA (Cobrança Mensal)</option>
+                        <option value="mbway">MB Way Mensal (Portugal)</option>
+                        <option value="bank_transfer">Transferência Bancária SEPA (IBAN)</option>
+                    </select>
+                </div>
+                <div id="billing-instructions-box" style="font-size:12px;color:var(--color-text-secondary);line-height:1.5;margin-bottom:10px;"></div>
+                <div class="nx-field" style="margin-bottom:0;">
+                    <label for="payment_reference">Referência / Telemóvel MB Way / IBAN (opcional agora, obrigatório para validação manual)</label>
+                    <input class="nx-input" id="payment_reference" type="text" name="payment_reference" placeholder="Ex: 912345678 ou Ref. Transferência">
+                </div>
+            </div>
+
             <div class="nx-field">
                 <label for="admin_name">Seu Nome Completo *</label>
                 <input class="nx-input" id="admin_name" type="text" name="admin_name" required>
@@ -82,19 +103,75 @@ document.addEventListener('DOMContentLoaded', async function () {
     const sb = core.getClient();
     const alertBox = document.getElementById('register-alert');
     const planSelect = document.getElementById('plan_id');
+    const paymentBox = document.getElementById('payment-method-box');
+    const paymentMethodSelect = document.getElementById('payment_method');
+    const paymentRefInput = document.getElementById('payment_reference');
+    const priceLabel = document.getElementById('selected-plan-price');
+    const instructionsBox = document.getElementById('billing-instructions-box');
+    const submitBtn = document.getElementById('register-btn');
     const selectedPlan = new URLSearchParams(window.location.search).get('plan') || '1';
+
+    let plansCache = [
+        { id: 1, name: 'Teste 30 Dias Grátis', price_monthly: 0, max_employees: 15, stripe_payment_link: null },
+        { id: 2, name: 'Starter', price_monthly: 29, max_employees: 25, stripe_payment_link: null },
+        { id: 3, name: 'Business', price_monthly: 79, max_employees: 100, stripe_payment_link: null },
+        { id: 4, name: 'Enterprise', price_monthly: 199, max_employees: 1000, stripe_payment_link: null }
+    ];
+    let billingOpts = {};
+
+    function updatePaymentVisibility() {
+        const current = plansCache.find((p) => String(p.id) === String(planSelect.value)) || plansCache[0];
+        const price = Number((current && current.price_monthly) || 0);
+        if (price > 0) {
+            paymentBox.style.display = 'block';
+            priceLabel.textContent = core.formatMoney(price);
+            submitBtn.textContent = (current && current.stripe_payment_link && paymentMethodSelect.value === 'stripe_card')
+                ? 'Criar Empresa e Ir para Pagamento'
+                : 'Criar Empresa e Gerar Fatura Mensal';
+            renderPaymentInstructions(current);
+        } else {
+            paymentBox.style.display = 'none';
+            submitBtn.textContent = 'Criar Empresa Grátis (30 Dias)';
+        }
+    }
+
+    function renderPaymentInstructions(plan) {
+        const m = paymentMethodSelect.value;
+        const lines = [];
+        if (m === 'stripe_card') {
+            if (plan && plan.stripe_payment_link) {
+                lines.push('Será encaminhado para o checkout seguro mensal após criar a conta.');
+            } else {
+                lines.push('A fatura mensal será emitida automaticamente na sua área de Conta & Subscrição para conclusão do pagamento.');
+            }
+        } else if (m === 'sepa_debit') {
+            lines.push('Débito Direto SEPA mensal. Indique o IBAN da empresa ou finalize a autorização na área de Subscrição.');
+        } else if (m === 'mbway') {
+            lines.push(billingOpts.mbway
+                ? '<strong>MB Way NexoHR:</strong> ' + core.escapeHtml(billingOpts.mbway) + ' — após pagamento, a ativação é confirmada pela equipa.'
+                : 'Receberá os dados MB Way e o número da fatura logo após o registo.');
+        } else if (m === 'bank_transfer') {
+            if (billingOpts.iban) {
+                lines.push('<strong>Beneficiário:</strong> ' + core.escapeHtml(billingOpts.beneficiary || 'NexoHR') + '<br><strong>IBAN:</strong> <code>' + core.escapeHtml(billingOpts.iban) + '</code>');
+            } else {
+                lines.push('Os dados bancários (IBAN) e a referência da fatura ficarão disponíveis imediatamente em Conta → Minhas Faturas.');
+            }
+        }
+        instructionsBox.innerHTML = lines.join('<br>');
+    }
 
     if (planSelect) {
         planSelect.value = selectedPlan;
     }
 
     try {
-        const { data: plans } = await sb
-            .from('plans')
-            .select('id, name, price_monthly, max_employees')
-            .eq('is_active', 1)
-            .order('price_monthly', { ascending: true });
+        const [{ data: plans }, { data: pubOpts }] = await Promise.all([
+            sb.from('plans').select('id, name, price_monthly, max_employees, stripe_payment_link').eq('is_active', 1).order('price_monthly', { ascending: true }),
+            sb.rpc('get_public_billing_options')
+        ]);
+        if (pubOpts) billingOpts = pubOpts;
         if (Array.isArray(plans) && plans.length > 0) {
+            plansCache = plans;
             planSelect.innerHTML = plans.map((p) =>
                 '<option value="' + Number(p.id) + '" ' + (String(p.id) === String(selectedPlan) ? 'selected' : '') + '>' +
                 core.escapeHtml(p.name) + ' (até ' + Number(p.max_employees) + ' colaboradores — ' + core.formatMoney(p.price_monthly) + '/mês)</option>'
@@ -102,9 +179,11 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
     } catch (_) {}
 
-    const form = document.getElementById('register-form');
-    const btn = document.getElementById('register-btn');
+    updatePaymentVisibility();
+    planSelect.addEventListener('change', updatePaymentVisibility);
+    paymentMethodSelect.addEventListener('change', updatePaymentVisibility);
 
+    const form = document.getElementById('register-form');
     form.addEventListener('submit', async function (e) {
         e.preventDefault();
         core.renderAlert(alertBox, '', '');
@@ -112,6 +191,11 @@ document.addEventListener('DOMContentLoaded', async function () {
         const companyName = document.getElementById('company_name').value.trim();
         const taxId = document.getElementById('tax_id').value.trim();
         const planId = Number(planSelect.value || 1);
+        const currentPlan = plansCache.find((p) => Number(p.id) === planId) || plansCache[0];
+        const isPaid = Number((currentPlan && currentPlan.price_monthly) || 0) > 0;
+        const payMethod = isPaid ? paymentMethodSelect.value : 'trial';
+        const payRef = isPaid ? paymentRefInput.value.trim() : '';
+
         const adminName = document.getElementById('admin_name').value.trim();
         const email = document.getElementById('email').value.trim().toLowerCase();
         const password = document.getElementById('password').value;
@@ -121,8 +205,8 @@ document.addEventListener('DOMContentLoaded', async function () {
             return;
         }
 
-        btn.disabled = true;
-        btn.textContent = 'A criar empresa...';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'A criar empresa...';
 
         try {
             const redirectTo = window.location.origin + '/login/';
@@ -135,7 +219,9 @@ document.addEventListener('DOMContentLoaded', async function () {
                         company_name: companyName,
                         admin_name: adminName,
                         tax_id: taxId,
-                        plan_id: planId
+                        plan_id: planId,
+                        payment_method: payMethod,
+                        payment_reference: payRef
                     }
                 }
             });
@@ -146,36 +232,48 @@ document.addEventListener('DOMContentLoaded', async function () {
             }
 
             if (data && data.session) {
-                const { error: bootErr } = await sb.rpc('bootstrap_company_account', {
+                const { data: bootRes, error: bootErr } = await sb.rpc('bootstrap_company_account', {
                     p_company_name: companyName,
                     p_admin_name: adminName,
                     p_tax_id: taxId || null,
-                    p_plan_id: planId
+                    p_plan_id: planId,
+                    p_payment_method: payMethod,
+                    p_payment_reference: payRef || null
                 });
                 if (bootErr) {
                     core.renderAlert(alertBox, 'danger', core.friendlyError(bootErr));
                     return;
                 }
                 await core.establishSingleSession();
+
+                if (isPaid && bootRes && bootRes.stripe_payment_link && payMethod === 'stripe_card') {
+                    const sep = bootRes.stripe_payment_link.includes('?') ? '&' : '?';
+                    window.location.href = bootRes.stripe_payment_link + sep + 'client_reference_id=' + encodeURIComponent(bootRes.company_uuid || '');
+                    return;
+                }
+
                 window.sessionStorage.setItem('nexohr_flash', JSON.stringify({
-                    type: 'success',
-                    message: 'Empresa criada com sucesso! Já pode gerir a sua equipa e configurações.'
+                    type: isPaid ? 'warning' : 'success',
+                    message: isPaid
+                        ? 'Empresa registada! Conclua o pagamento da fatura mensal abaixo para desbloquear todos os módulos.'
+                        : 'Empresa criada com 30 dias grátis! Já pode gerir a sua equipa e configurações.'
                 }));
-                window.location.replace('/app/#/company/settings/general');
+                window.location.replace(isPaid ? '/app/#/company/account/subscription' : '/app/#/company/settings/general');
                 return;
             }
 
             form.reset();
+            updatePaymentVisibility();
             core.renderAlert(
                 alertBox,
                 'success',
-                'Conta criada com sucesso! Enviámos um email de confirmação para ' + email + '. Após confirmar, entre em /login/ para concluir automaticamente a abertura da sua empresa.'
+                'Conta criada com sucesso! Enviámos um email de confirmação para ' + email + '. Após confirmar, entre em /login/ para concluir a abertura da sua empresa e pagamento.'
             );
         } catch (err) {
             core.renderAlert(alertBox, 'danger', core.friendlyError(err, 'Ocorreu um problema ao criar a conta. Tente novamente.'));
         } finally {
-            btn.disabled = false;
-            btn.textContent = 'Criar Empresa';
+            submitBtn.disabled = false;
+            updatePaymentVisibility();
         }
     });
 });

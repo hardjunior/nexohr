@@ -678,3 +678,79 @@ a:hover { text-decoration: underline; }
     .nx-topbar, .nx-trial-pill, .no-print { display: none !important; }
     .nx-hero { background: #fff; color: #000; padding: 0; }
 }
+
+/* Support Chat & Billing Cards */
+.nx-chat-shell {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.nx-chat-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: #f9fbfb;
+}
+.nx-chat-messages {
+    padding: 20px 22px;
+    max-height: 460px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f5f8f9;
+}
+.nx-chat-bubble {
+    max-width: 78%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    border: 1px solid var(--color-border);
+}
+.nx-chat-bubble-customer {
+    align-self: flex-start;
+    background: #ffffff;
+    color: var(--color-text);
+}
+.nx-chat-bubble-admin {
+    align-self: flex-end;
+    background: var(--color-primary-soft);
+    border-color: #b4dee6;
+    color: var(--color-primary-deep);
+}
+.nx-chat-meta {
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--color-text-muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+.nx-chat-compose {
+    padding: 16px 22px;
+    border-top: 1px solid var(--color-border);
+    background: #fff;
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+.nx-chat-compose textarea { flex: 1; min-width: 240px; }
+.nx-pay-box {
+    background: #f7fbfc;
+    border: 1px solid #cce6eb;
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    margin-top: 18px;
+    text-align: left;
+}
