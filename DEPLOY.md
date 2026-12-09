@@ -1,122 +1,102 @@
-# Guia de Publicação em Produção — NexoHR (`nexohr.pt`)
+# Guia de Publicação Gratuita — GitHub Pages + Cloudflare (`nexohr.pt`) + Supabase
 
-Este guia descreve passo a passo como publicar o **NexoHR** no domínio **`nexohr.pt`** ligado automaticamente à base de dados **Supabase PostgreSQL**, de forma segura, profissional e otimizada para SEO orgânico.
-
----
-
-## 1. Arquitetura de Produção & Ligação Automática
-
-O sistema foi configurado para que **o utilizador final nunca veja ecrãs de configuração, detalhes de ligação ou erros técnicos**:
-- A ligação ao Supabase é lida automaticamente a partir do ficheiro `.env` (ou variáveis de ambiente do servidor) através de `App\Core\Env` e `config/database.php`.
-- O acesso utiliza o **Session Pooler IPv4 da Supabase** (`aws-1-eu-west-1.pooler.supabase.com:5432`) com **TLS obrigatório (`sslmode=require`)**, garantindo compatibilidade com qualquer alojamento/VPS mesmo sem IPv6.
-- Todas as tabelas no schema `public` da Supabase têm **Row Level Security (RLS)** ativo, bloqueando consultas anónimas via Data API/PostgREST mesmo com a `publishable_key`.
-- Em caso de falha transitória de rede ou manutenção, o `public/index.php` regista o detalhe apenas no log interno do servidor (`error_log`) e apresenta ao visitante uma página limpa `503 — Serviço temporariamente em manutenção`.
+Este guia explica exatamente o que precisa de configurar para publicar o **NexoHR** no domínio **`nexohr.pt`** usando **GitHub Pages** como alojamento gratuito, **Cloudflare** na camada DNS/SSL e **Supabase** como base de dados e autenticação — sem Apache, sem Nginx e sem servidor pago.
 
 ---
 
-## 2. Preparar a Base de Dados na Supabase
+## 1. O que já está pronto
+- A base de dados Supabase (`onwwrerrweltcronnzlz`) já possui todas as **17 tabelas**, **planos comerciais**, **funções RPC de negócio**, **Acesso Único** e **Row Level Security (RLS)** aplicados via `supabase/001_schema_and_rls.sql`.
+- O frontend estático liga-se automaticamente ao Supabase sem exibir ecrãs de configuração nem falhas técnicas aos visitantes.
+- O ficheiro `CNAME` na raiz já define `nexohr.pt`.
 
-> **Nota:** O schema (`001_schema.sql`) e os planos comerciais (`002_seed.sql`) são idempotentes. Pode executá-los tanto via CLI (`php database/install.php`) como no **SQL Editor** da Supabase.
+---
 
-### Opção A — Automática via CLI ou Docker (recomendado)
-1. Garanta que o ficheiro `.env` na raiz do servidor contém:
-   ```env
-   APP_NAME=NexoHR
-   APP_ENV=production
-   APP_URL=https://nexohr.pt
-   SESSION_TTL=3600
+## 2. Configurar o GitHub Pages
 
-   project_url="https://SEU_PROJETO.supabase.co"
-   database_pass="SUA_SENHA_POSTGRES"
-   publichable_key="SUA_PUBLISHABLE_KEY"
+1. Aceda ao repositório no GitHub: **`https://github.com/hardjunior/nexohr/settings/pages`**.
+2. Em **Build and deployment → Source**, selecione **Deploy from a branch**.
+3. Em **Branch**, escolha **`main`** e pasta **`/ (root)`** → clique em **Save**.
+4. Em **Custom domain**, confirme que aparece **`nexohr.pt`** (lido do ficheiro `CNAME`).
+5. Assim que o DNS do Cloudflare propagar, ative a opção **Enforce HTTPS**.
 
-   DB_DRIVER=pgsql
-   DB_HOST=aws-1-eu-west-1.pooler.supabase.com
-   DB_PORT=5432
-   DB_NAME=postgres
-   DB_USER=postgres.SEU_PROJETO
-   DB_SSLMODE=require
+---
 
-   # Opcional para criar automaticamente o Administrador da Plataforma:
-   PLATFORM_OWNER_EMAIL=admin@nexohr.pt
-   PLATFORM_OWNER_PASSWORD=DefinaUmaSenhaForteComMaisDe12Caracteres!
+## 3. Configurar o DNS e SSL no Cloudflare (`nexohr.pt`)
+
+No painel do **Cloudflare** para o domínio `nexohr.pt` → **DNS → Records**, configure os registos apontando para os IPs oficiais do GitHub Pages:
+
+| Tipo | Nome | Destino / Conteúdo | Proxy |
+| :--- | :--- | :--- | :--- |
+| `A` | `@` | `185.199.108.153` | Proxied (nuvem laranja) ou DNS Only |
+| `A` | `@` | `185.199.109.153` | Proxied |
+| `A` | `@` | `185.199.110.153` | Proxied |
+| `A` | `@` | `185.199.111.153` | Proxied |
+| `CNAME` | `www` | `hardjunior.github.io` | Proxied |
+
+### Definições obrigatórias no Cloudflare:
+1. **SSL/TLS → Overview:** selecione **Full (strict)** (nunca *Flexible*, para evitar loops de redirecionamento com o GitHub Pages).
+2. **SSL/TLS → Edge Certificates:** ative **Always Use HTTPS**.
+3. **Rules → Redirect Rules (SEO Canonical):** crie uma regra simples para redirecionar `www.nexohr.pt/*` → `https://nexohr.pt/${1}` com código **301** (evita conteúdo duplicado no Google).
+
+*(Nota sobre o `cloudflared` / Tunnel: para alojamento estático no GitHub Pages não é necessário túnel `cloudflared` — o Cloudflare encaminha diretamente pelo DNS acima para `hardjunior.github.io` de forma gratuita. Se tiver um túnel `cloudflared` apontado para outra máquina, remova os registos do túnel para `@` e `www` para usar o GitHub Pages.)*
+
+---
+
+## 4. Configurar URLs de Autenticação no Supabase
+
+Para que links de confirmação de email e redirecionamentos funcionem no domínio `https://nexohr.pt`:
+1. Aceda ao painel **Supabase → Authentication → URL Configuration**.
+2. Em **Site URL**, defina: `https://nexohr.pt`
+3. Em **Redirect URLs**, adicione:
+   - `https://nexohr.pt/**`
+   - `https://nexohr.pt/login/`
+   - `https://nexohr.pt/app/`
+4. **Opcional (Registo imediato sem espera de email):**
+   - Em **Authentication → Providers → Email**, se desativar **Confirm email**, quem criar empresa em `https://nexohr.pt/create-account/` entra imediatamente no portal após o registo.
+   - Se mantiver **Confirm email** ativo (mais seguro contra spam), o utilizador recebe um email de confirmação e, ao entrar em `/login/`, a empresa é provisionada automaticamente.
+
+---
+
+## 5. Criar o seu Utilizador Administrador da Plataforma (`platform_owner`)
+
+Por segurança, nenhuma senha vem fixa no código. Para criar a sua conta de **Dono da Plataforma** (que permite criar vendedores e gerir todas as empresas):
+1. Aceda ao **Supabase → Authentication → Users → Add user → Create new user** e crie o seu email + palavra-passe (marque *Auto Confirm User*).
+2. Copie o **User UID** (UUID) criado.
+3. No **Supabase → SQL Editor**, execute (substituindo os seus dados):
+   ```sql
+   INSERT INTO public.users (auth_user_id, company_id, name, email, role, can_sell_companies, is_active)
+   VALUES (
+       'COLE_AQUI_O_UUID_DO_AUTH_USERS',
+       NULL,
+       'Administrador da Plataforma',
+       'seu-email@nexohr.pt',
+       'platform_owner',
+       1,
+       1
+   )
+   ON CONFLICT (email) DO UPDATE SET
+       auth_user_id = EXCLUDED.auth_user_id,
+       role = 'platform_owner',
+       can_sell_companies = 1,
+       is_active = 1;
    ```
-2. Execute:
-   ```bash
-   php database/install.php
-   ```
-
-### Opção B — Manual pelo SQL Editor da Supabase
-1. Aceda ao painel do projeto na Supabase → **SQL Editor**.
-2. Execute primeiro o conteúdo de `database/001_schema.sql`.
-3. Execute de seguida o conteúdo de `database/002_seed.sql`.
+4. Entre em `https://nexohr.pt/login/` com esse email e palavra-passe: será redirecionado para o **Portal de Vendas & Empresas** (`#/vendor/companies`).
 
 ---
 
-## 3. Como Publicar no Alojamento (`nexohr.pt`)
+## 6. SEO Orgânico & Indexação no Google (`nexohr.pt`)
 
-Pode publicar em **Alojamento PHP (cPanel / Plesk / DirectAdmin)** ou em **VPS / Cloud com Docker**.
-
-### Cenário 1 — Alojamento Web PHP (cPanel / Plesk / Hosting PT)
-1. **Requisitos PHP:** Selecione **PHP 8.2** ou **8.3** e confirme que as extensões **`pdo_pgsql`** e **`pgsql`** estão ativas (no cPanel → *Select PHP Version* → ativar `pdo_pgsql`).
-2. **Deploy via Git / SSH ou FTP:**
-   - Faça clone de `https://github.com/hardjunior/nexohr.git` no servidor.
-3. **Configurar o Domínio (`DocumentRoot`):**
-   - Aponte o `DocumentRoot` do domínio `nexohr.pt` para a pasta **`/public`** (recomendado).
-   - *(O `.htaccess` na raiz também protege `.env`, `src/`, `config/` e `database/` caso o alojamento aponte para a raiz, mas apontar diretamente para `/public` é a prática mais segura).*
-4. **Criar o `.env` fora do Git:**
-   - Crie o ficheiro `.env` na raiz do projeto (com permissões `600` / `640`) usando os dados da sua conta Supabase e `APP_URL=https://nexohr.pt`.
-5. **Ativar SSL / HTTPS:**
-   - Ative o certificado **Let's Encrypt / AutoSSL** para `nexohr.pt` e `www.nexohr.pt`.
-   - Redirecione `http://` → `https://` e `www.nexohr.pt` → `nexohr.pt` (para manter o canonical SEO consistente).
-
-### Cenário 2 — VPS com Docker (Ubuntu / Debian)
-1. Instale Docker e Docker Compose no servidor e clone o repositório:
-   ```bash
-   git clone https://github.com/hardjunior/nexohr.git /opt/nexohr
-   cd /opt/nexohr
-   ```
-2. Crie o `.env` com as credenciais reais (`chmod 600 .env`).
-3. Suba a aplicação (o `entrypoint.sh` valida a ligação ao Supabase e corre `install.php` automaticamente):
-   ```bash
-   docker compose --env-file .env -f docker/docker-compose.yml up -d --build
-   ```
-4. Coloque um **Proxy Reverso com HTTPS** (Caddy, Nginx + Certbot, ou Cloudflare) à frente da porta `8080`, enviando o cabeçalho `X-Forwarded-Proto: https`.
+1. Aceda ao **Google Search Console** e adicione a propriedade `https://nexohr.pt` (validação via registo TXT no Cloudflare).
+2. Submeta o sitemap: **`https://nexohr.pt/sitemap.xml`**.
+3. Teste **`https://nexohr.pt/`** no **Google Rich Results Test** para validar os dados estruturados `SoftwareApplication` e `FAQPage`.
+4. No **Bing Webmaster Tools**, importe do Google Search Console para indexar também no Bing/DuckDuckGo.
 
 ---
 
-## 4. Criar o Administrador da Plataforma com Segurança
+## 7. Checklist Final
 
-Em produção, `/setup` fica **bloqueado por omissão** para que nenhum visitante externo consiga criar contas de administrador:
-- **Forma recomendada:** Defina temporariamente `PLATFORM_OWNER_EMAIL` e `PLATFORM_OWNER_PASSWORD` (mínimo 10 caracteres) no `.env` e execute `php database/install.php`. Depois pode remover a password do `.env`.
-- **Alternativa via token temporário:** Defina `SETUP_TOKEN=um-token-aleatorio-longo` no `.env`, aceda a `https://nexohr.pt/setup?token=um-token-aleatorio-longo`, crie o Administrador e remova `SETUP_TOKEN` do `.env`. Assim que existe pelo menos 1 utilizador, `/setup` bloqueia-se permanentemente.
-
----
-
-## 5. SEO Orgânico & Indexação (`nexohr.pt`)
-
-O projeto já inclui a base técnica completa de SEO:
-- `https://nexohr.pt/` — Meta tags `pt-PT`, Open Graph, Twitter Cards, **Schema.org JSON-LD** (`Organization`, `WebSite`, `SoftwareApplication` com preços dinâmicos, `FAQPage`) e secção de FAQ.
-- `https://nexohr.pt/sitemap.xml` — Sitemap XML dinâmico.
-- `https://nexohr.pt/robots.txt` — Permissões para páginas públicas e bloqueio de rotas privadas (`/company/`, `/employees/`, `/vendor/`, `/setup`).
-- `X-Robots-Tag: noindex, nofollow` automático em todas as rotas autenticadas.
-
-### Passos após publicar o domínio:
-1. **Google Search Console:** Adicione a propriedade `https://nexohr.pt`, valide por DNS (registo TXT) e submeta o sitemap `https://nexohr.pt/sitemap.xml`.
-2. **Bing Webmaster Tools:** Importe do Google Search Console e valide o sitemap.
-3. **Validação de Rich Snippets & Partilha:**
-   - Teste `https://nexohr.pt/` no **Google Rich Results Test** para confirmar `SoftwareApplication` e `FAQPage`.
-   - Teste a pré-visualização social (LinkedIn Post Inspector / Facebook Sharing Debugger).
-4. **Google Analytics / Plausible (opcional):** Se adicionar script de métricas no futuro, inclua o domínio respetivo na diretiva `Content-Security-Policy` em `src/Orchestrator/PipelineOrchestrator.php`.
-
----
-
-## 6. Checklist Final Antes de Abrir ao Público
-
-- [ ] `.env` criado no servidor (`APP_ENV=production`, `APP_URL=https://nexohr.pt`) e **nunca** enviado para o Git.
-- [ ] HTTPS ativo com redirecionamento forçado (`http://` → `https://nexohr.pt`).
-- [ ] Acesso direto a `https://nexohr.pt/.env` bloqueado (retorna `403` ou `404`).
-- [ ] Administrador da Plataforma criado e acesso testado em `https://nexohr.pt/login`.
-- [ ] Registo de empresa testado em `https://nexohr.pt/create-account`.
-- [ ] `https://nexohr.pt/sitemap.xml` e `https://nexohr.pt/robots.txt` a responder com HTTP `200`.
-- [ ] Teste de segurança executado: `php tests/security_smoke_test.php`.
+- [ ] GitHub Pages ativo na branch `main` / `/ (root)` com domínio `nexohr.pt` e **Enforce HTTPS**.
+- [ ] Cloudflare SSL em **Full (strict)** + **Always Use HTTPS** + redirecionamento `www` → `nexohr.pt`.
+- [ ] Supabase `Site URL` = `https://nexohr.pt` e `Redirect URLs` configuradas.
+- [ ] `https://nexohr.pt/`, `https://nexohr.pt/sitemap.xml` e `https://nexohr.pt/robots.txt` a responder com HTTP `200`.
+- [ ] Teste completo de criação de empresa em `https://nexohr.pt/create-account/` e login em `https://nexohr.pt/login/`.

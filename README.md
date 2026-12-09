@@ -1,48 +1,29 @@
-# NexoHR — Plataforma SaaS Multi-Empresa de Gestão de Recursos Humanos
+# NexoHR — Plataforma SaaS Multi-Empresa de RH (GitHub Pages + Cloudflare + Supabase)
 
-Plataforma comercial multi-tenant de Gestão de Recursos Humanos (**[nexohr.pt](https://nexohr.pt)**) construída em **PHP 8.2+**, **Supabase PostgreSQL** e **Padrão Orchestrator**, com página inicial otimizada para SEO orgânico, **Acesso Único (Single Active Session)** e **Portal Comercial Multi-Empresa**.
-
-> **Zero dependências de Composer:** Autoloader PSR-4 próprio em [src/autoload.php](src/autoload.php) e extensões nativas do PHP (`pdo_pgsql`, `opcache`).
-> **Ligação Automática & Segura:** Carrega variáveis via [Env.php](src/Core/Env.php) com TLS obrigatório (`sslmode=require`), tratamento silencioso de falhas em produção (HTTP 503 sem exposição de erros técnicos) e **Row Level Security (RLS)** ativo em todas as tabelas Supabase.
-
----
-
-## Principais Funcionalidades
-
-1. **Página Comercial Otimizada para SEO (`/`):**
-   - Carrega os planos diretamente da tabela `public.plans` no Supabase.
-   - Inclui meta tags `pt-PT`, Open Graph, Twitter Cards, dados estruturados **JSON-LD** (`Organization`, `SoftwareApplication`, `FAQPage`), `/sitemap.xml` dinâmico e `/robots.txt`.
-2. **Gestão Autónoma por Empresa (Multi-Tenant):**
-   - Colaboradores, fichas completas, equipas, ausências, cálculo automático de férias descontando feriados/folgas, mapa anual imprimível, despesas, mapa de quilómetros, 5 relatórios CSV/Excel e comunicados internos.
-3. **Portal Comercial (`/vendor/companies`):**
-   - Provisionamento de empresas clientes, controlo de planos e subscrições (`trial`, `active`, `suspended`, `expired`) com isolamento estrito dos dados privados de RH.
-4. **Segurança — Acesso Único (Single Active Session):**
-   - Cada login regenera a sessão, gera um token SHA-256 de 256 bits e revoga sessões anteriores do mesmo utilizador (`revoke_reason = 'new_login'`), validado em cada pedido HTTP pelo `PipelineOrchestrator`.
+Plataforma comercial multi-tenant de Gestão de Recursos Humanos (**[nexohr.pt](https://nexohr.pt)**) 100% serverless e gratuita:
+- **Alojamento Web:** **GitHub Pages** (HTML/CSS/JS estático, zero Apache/Nginx/PHP).
+- **CDN, DNS & SSL:** **Cloudflare** conectado ao domínio `nexohr.pt`.
+- **Base de Dados, Autenticação & Segurança:** **Supabase** (PostgreSQL + Supabase Auth + **Row Level Security (RLS)** + Funções RPC `SECURITY DEFINER`).
 
 ---
 
-## Arranque Rápido com Supabase
+## Arquitetura & Segurança
 
-1. Copie `.env.example` para `.env` e preencha as credenciais Supabase (`project_url`, `database_pass`, `publichable_key` ou `DATABASE_URL`) e `APP_URL=https://nexohr.pt`.
-2. Inicialize o schema, triggers, RLS e planos base no Supabase:
-   ```bash
-   php database/install.php
-   ```
-3. Ou suba via Docker:
-   ```bash
-   docker compose --env-file .env -f docker/docker-compose.yml up -d --build
-   ```
-
-Para o guia completo de publicação no domínio **nexohr.pt** (hosting partilhado ou VPS/Docker, DNS, HTTPS, criação do Administrador da Plataforma e indexação Google/Bing), consulte **[DEPLOY.md](DEPLOY.md)**.
+1. **Zero Segredos no Repositório:** Apenas a `Publishable Key` pública e o `Project URL` do Supabase são usados no frontend (`assets/js/nexohr-core.js`). A palavra-passe da base de dados (`database_pass`) fica exclusivamente no seu `.env` local (ignorado pelo `.gitignore`).
+2. **Isolamento Multi-Tenant na Base de Dados (RLS):** Todas as 17 tabelas do schema `public` possuem **Row Level Security** ativo. Cada utilizador só acede aos dados da sua própria empresa (`company_id`), e vendedores gerem planos/subscrições via RPCs sem acesso a dados privados dos colaboradores.
+3. **Acesso Único (Single Active Session):** Cada login gera um token SHA-256 validado via RPC no Supabase (`establish_single_session` / `validate_single_session`), revogando sessões anteriores do mesmo utilizador noutros dispositivos.
+4. **SEO Orgânico Completo:**
+   - Landing page estática pré-renderizada em [index.html](index.html) com meta tags `pt-PT`, `canonical`, `hreflang`, Open Graph, Twitter Cards, **Schema.org JSON-LD** (`Organization`, `WebSite`, `SoftwareApplication`, `FAQPage`) e atualização automática dos planos via Supabase.
+   - [sitemap.xml](sitemap.xml), [robots.txt](robots.txt), [CNAME](CNAME), [favicon.svg](favicon.svg), [site.webmanifest](site.webmanifest) e [404.html](404.html).
 
 ---
 
 ## Estrutura do Projeto
 
-- `config/` — [app.php](config/app.php) e [database.php](config/database.php) (ligação automática Supabase PostgreSQL).
-- `database/` — [001_schema.sql](database/001_schema.sql) (schema PostgreSQL + triggers + RLS), [002_seed.sql](database/002_seed.sql) e [install.php](database/install.php).
-- `docker/` — `Dockerfile` (`pdo_pgsql`), `docker-compose.yml`, `entrypoint.sh`, `apache-vhost.conf`, `php.ini`.
-- `public/` — Front Controller ([index.php](public/index.php)), `.htaccess`, `robots.txt`, `favicon.svg`, `site.webmanifest`, CSS/JS e imagens.
-- `src/` — `Core/` (`Env`, `Database`, `SessionManager`, `PermissionPolicy`, `Csrf`, `Router`, `View`), `Orchestrator/` e `Repository/`.
-- `templates/` — Layouts (`landing`, `app`, `auth`), parciais e páginas (incluindo página `503` segura).
-- `tests/` — [security_smoke_test.php](tests/security_smoke_test.php).
+- `index.html` — Página comercial principal otimizada para SEO (`/`).
+- `create-account/index.html` — Registo de novas empresas clientes com 30 dias grátis (`/create-account/`).
+- `login/index.html` — Autenticação segura com Acesso Único (`/login/`).
+- `app/index.html` — Portal empresarial autenticado (Colaboradores, Equipas, Ausências/Férias, Mapa Anual, Despesas & Mapa de KM, 5 Relatórios CSV/Excel, Configurações, Faturação, Auditoria e Portal de Vendas).
+- `assets/` — Estilos (`css/nexohr.css`), bundle local do SDK Supabase (`js/supabase.min.js`), núcleo (`js/nexohr-core.js`), SPA (`js/nexohr-app.js`) e imagens (`img/`).
+- `supabase/001_schema_and_rls.sql` — Schema PostgreSQL completo, triggers, seed de planos, RPCs `SECURITY DEFINER` e políticas RLS.
+- `DEPLOY.md` — Guia passo a passo para ligar **GitHub Pages + Cloudflare (`nexohr.pt`) + Supabase**.

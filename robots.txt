@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /create-account/
+Allow: /login/
+Disallow: /app/
+
+Sitemap: https://nexohr.pt/sitemap.xml

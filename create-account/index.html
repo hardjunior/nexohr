@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://onwwrerrweltcronnzlz.supabase.co; base-uri 'self'; form-action 'self';">
+    <title>Criar Conta de Empresa (30 Dias Grátis) — NexoHR</title>
+    <meta name="description" content="Registe a sua empresa no NexoHR em segundos com 30 dias grátis. Gestão de RH, férias, feriados, despesas e mapa de KM.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#00abc1">
+    <link rel="canonical" href="https://nexohr.pt/create-account/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/nexohr.css">
+</head>
+<body>
+<div class="nx-auth-shell">
+    <div class="nx-auth-banner">
+        <a href="/" style="display:inline-flex;align-items:center;gap:12px;margin-bottom:28px;color:#fff;text-decoration:none;">
+            <svg width="36" height="36" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="28" height="28" rx="6" fill="#ffffff"/>
+                <path d="M9 22V10L16 17L23 10V22" stroke="#00abc1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <strong style="font-size:24px;letter-spacing:0.05em;">NEXOHR</strong>
+        </a>
+        <h2 style="font-size:26px;font-weight:400;margin:0 0 14px;">Comece a gerir a sua empresa hoje</h2>
+        <p style="opacity:0.9;font-size:15px;max-width:420px;line-height:1.6;">
+            Provisionamento imediato do seu ambiente isolado com 30 dias grátis, configurações de férias, feriados, mapa de KM e controlo de acesso único.
+        </p>
+    </div>
+
+    <div class="nx-auth-form-pane">
+        <h1 style="font-size:24px;font-weight:600;margin:0 0 8px;">Criar Empresa</h1>
+        <p style="color:var(--color-text-secondary);margin:0 0 20px;">Registe a sua empresa e torne-se o administrador principal.</p>
+
+        <div id="register-alert"></div>
+
+        <form id="register-form">
+            <div class="nx-field">
+                <label for="company_name">Nome da Empresa *</label>
+                <input class="nx-input" id="company_name" type="text" name="company_name" required placeholder="Ex: Atlântico Inovação, Lda.">
+            </div>
+            <div class="nx-field">
+                <label for="tax_id">NIF / NIPC / CNPJ</label>
+                <input class="nx-input" id="tax_id" type="text" name="tax_id" placeholder="Ex: 509123456">
+            </div>
+            <div class="nx-field">
+                <label for="plan_id">Plano Inicial</label>
+                <select class="nx-select" id="plan_id" name="plan_id">
+                    <option value="1">Teste 30 Dias Grátis (até 15 colaboradores — 0,00 €/mês)</option>
+                    <option value="2">Starter (até 25 colaboradores — 29,00 €/mês)</option>
+                    <option value="3">Business (até 100 colaboradores — 79,00 €/mês)</option>
+                    <option value="4">Enterprise (até 1000 colaboradores — 199,00 €/mês)</option>
+                </select>
+            </div>
+            <div class="nx-field">
+                <label for="admin_name">Seu Nome Completo *</label>
+                <input class="nx-input" id="admin_name" type="text" name="admin_name" required>
+            </div>
+            <div class="nx-field">
+                <label for="email">Email de Acesso *</label>
+                <input class="nx-input" id="email" type="email" name="email" required autocomplete="email">
+            </div>
+            <div class="nx-field">
+                <label for="password">Palavra-passe (mín. 8 caracteres) *</label>
+                <input class="nx-input" id="password" type="password" name="password" minlength="8" required autocomplete="new-password">
+            </div>
+            <button id="register-btn" type="submit" class="nx-btn nx-btn-amber" style="width:100%;padding:12px;">Criar Empresa</button>
+        </form>
+
+        <div style="margin-top:16px;display:flex;justify-content:space-between;font-size:13px;color:var(--color-text-secondary);">
+            <span>Já tem conta? <a href="/login/">Entrar aqui</a></span>
+            <a href="/">← Página Inicial</a>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/supabase.min.js"></script>
+<script src="/assets/js/nexohr-core.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async function () {
+    const core = window.NexoCore;
+    const sb = core.getClient();
+    const alertBox = document.getElementById('register-alert');
+    const planSelect = document.getElementById('plan_id');
+    const selectedPlan = new URLSearchParams(window.location.search).get('plan') || '1';
+
+    if (planSelect) {
+        planSelect.value = selectedPlan;
+    }
+
+    try {
+        const { data: plans } = await sb
+            .from('plans')
+            .select('id, name, price_monthly, max_employees')
+            .eq('is_active', 1)
+            .order('price_monthly', { ascending: true });
+        if (Array.isArray(plans) && plans.length > 0) {
+            planSelect.innerHTML = plans.map((p) =>
+                '<option value="' + Number(p.id) + '" ' + (String(p.id) === String(selectedPlan) ? 'selected' : '') + '>' +
+                core.escapeHtml(p.name) + ' (até ' + Number(p.max_employees) + ' colaboradores — ' + core.formatMoney(p.price_monthly) + '/mês)</option>'
+            ).join('');
+        }
+    } catch (_) {}
+
+    const form = document.getElementById('register-form');
+    const btn = document.getElementById('register-btn');
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        core.renderAlert(alertBox, '', '');
+
+        const companyName = document.getElementById('company_name').value.trim();
+        const taxId = document.getElementById('tax_id').value.trim();
+        const planId = Number(planSelect.value || 1);
+        const adminName = document.getElementById('admin_name').value.trim();
+        const email = document.getElementById('email').value.trim().toLowerCase();
+        const password = document.getElementById('password').value;
+
+        if (!companyName || !adminName || !email || password.length < 8) {
+            core.renderAlert(alertBox, 'danger', 'Preencha todos os campos obrigatórios (palavra-passe mínima de 8 caracteres).');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'A criar empresa...';
+
+        try {
+            const redirectTo = window.location.origin + '/login/';
+            const { data, error } = await sb.auth.signUp({
+                email,
+                password,
+                options: {
+                    emailRedirectTo: redirectTo,
+                    data: {
+                        company_name: companyName,
+                        admin_name: adminName,
+                        tax_id: taxId,
+                        plan_id: planId
+                    }
+                }
+            });
+
+            if (error) {
+                core.renderAlert(alertBox, 'danger', core.friendlyError(error, 'Não foi possível criar a empresa. Verifique os dados informados.'));
+                return;
+            }
+
+            if (data && data.session) {
+                const { error: bootErr } = await sb.rpc('bootstrap_company_account', {
+                    p_company_name: companyName,
+                    p_admin_name: adminName,
+                    p_tax_id: taxId || null,
+                    p_plan_id: planId
+                });
+                if (bootErr) {
+                    core.renderAlert(alertBox, 'danger', core.friendlyError(bootErr));
+                    return;
+                }
+                await core.establishSingleSession();
+                window.sessionStorage.setItem('nexohr_flash', JSON.stringify({
+                    type: 'success',
+                    message: 'Empresa criada com sucesso! Já pode gerir a sua equipa e configurações.'
+                }));
+                window.location.replace('/app/#/company/settings/general');
+                return;
+            }
+
+            form.reset();
+            core.renderAlert(
+                alertBox,
+                'success',
+                'Conta criada com sucesso! Enviámos um email de confirmação para ' + email + '. Após confirmar, entre em /login/ para concluir automaticamente a abertura da sua empresa.'
+            );
+        } catch (err) {
+            core.renderAlert(alertBox, 'danger', core.friendlyError(err, 'Ocorreu um problema ao criar a conta. Tente novamente.'));
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Criar Empresa';
+        }
+    });
+});
+</script>
+</body>
+</html>
