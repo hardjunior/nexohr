@@ -24,6 +24,7 @@ composer.phar
 
 # Cache, testes e IDEs
 .phpunit.result.cache
+supabase/.temp/
 .vscode/
 .idea/
 *.swp
