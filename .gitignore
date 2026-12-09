@@ -1,0 +1,31 @@
+# Ambiente e segredos (nunca versionar em produção)
+.env
+.env.*
+!.env.example
+docker/.env
+docker-compose.override.yml
+*.pem
+*.key
+
+# Dependências (caso venha a usar Composer ou Node no futuro)
+/vendor/
+/node_modules/
+composer.phar
+
+# Dados locais de Docker / Base de dados / Logs
+/docker/mysql-data/
+/docker/logs/
+/storage/logs/
+*.log
+
+# Uploads de utilizadores em runtime
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# Cache, testes e IDEs
+.phpunit.result.cache
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

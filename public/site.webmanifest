@@ -1,0 +1,17 @@
+{
+  "name": "NexoHR — Gestão de Recursos Humanos",
+  "short_name": "NexoHR",
+  "description": "Plataforma SaaS multi-empresa de Gestão de Recursos Humanos, férias, ausências e despesas em Portugal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2f6f6",
+  "theme_color": "#00abc1",
+  "lang": "pt-PT",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "source_url": "https://app.clanhr.com",
+  "entry_analyzed": "https://app.clanhr.com/company/settings/general",
+  "frontend_detected": "React SPA (Webpack chunks: manifest, store, interactors, struct, utils, atomic, app, vendor)",
+  "css_bundle": "app.2f63d8ade2a8ec726652.css (320,878 bytes, 49 hex colors, 8 media breakpoints)",
+  "modules": [
+    "autenticacao-e-sessao-unica",
+    "gestao-de-empresas-e-vendas",
+    "configuracoes-da-empresa",
+    "colaboradores-e-equipas",
+    "ausencias-e-ferias",
+    "despesas-e-relatorios"
+  ],
+  "discovered_routes": [
+    "/login",
+    "/recover-password",
+    "/create-account",
+    "/employees/list",
+    "/employees/profile/:uuid",
+    "/employees/profile/:uuid/professional-info",
+    "/employees/profile/:uuid/personal-documents",
+    "/employees/profile/:uuid/days-off",
+    "/employees/profile/:uuid/groups",
+    "/employees/profile/:uuid/expenses/",
+    "/employees/profile/:uuid/employee-account",
+    "/teams/list",
+    "/days-off",
+    "/reports/employees-data",
+    "/reports/employees-update-data",
+    "/reports/annual-days-off",
+    "/reports/employees-days-off",
+    "/reports/expenses",
+    "/company/messages",
+    "/company/settings/reminders",
+    "/company/settings/absences",
+    "/company/settings/extra-days",
+    "/company/settings/holidays",
+    "/company/settings/working-days",
+    "/company/settings/general",
+    "/company/account/subscription",
+    "/company/account/invoices",
+    "/company/account"
+  ],
+  "organization_suggestion": {
+    "granularity": "module",
+    "rationale": "Sistema modular com 6 domínios claros (Auth/Sessão Única, Empresas/Vendas/Subscrição, Configurações, Colaboradores/Equipas, Ausências, Despesas/Relatórios)"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "allowLegacyEdits": false,
+  "allowedPaths": [
+    "public/",
+    "src/",
+    "templates/",
+    "database/",
+    "config/",
+    "tests/"
+  ]
+}

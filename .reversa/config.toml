@@ -1,0 +1,38 @@
+# Reversa — Configuração do Projeto (Padrão sandeco/reversa)
+
+[project]
+name = "NexoHR"
+source_system = "https://app.clanhr.com"
+target_stack = "PHP 8.2+ / MySQL 8.0+ (Orchestrator Pattern)"
+version = "1.0.0"
+
+[user]
+name = "Junior"
+chat_language = "pt-br"
+doc_language = "pt-br"
+
+[output]
+folder = "_reversa_sdd"
+
+[agents]
+installed = [
+  "reversa-scout",
+  "reversa-visor",
+  "reversa-design-system",
+  "reversa-data-master",
+  "reversa-detective",
+  "reversa-architect",
+  "reversa-writer",
+  "reversa-reconstructor"
+]
+
+[analysis]
+answer_mode = "chat"
+doc_level = "completo"
+
+[specs]
+layout = "feature-folder"
+granularity = "module"
+custom_folders = []
+scout_suggestion = "module"
+decided_at = "2026-12-07T21:20:00Z"

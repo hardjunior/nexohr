@@ -1,0 +1,22 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: nexohr-app
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      APP_NAME: ${APP_NAME:-NexoHR}
+      APP_ENV: ${APP_ENV:-production}
+      APP_URL: ${APP_URL:-https://nexohr.pt}
+      SESSION_TTL: ${SESSION_TTL:-3600}
+      DB_DRIVER: ${DB_DRIVER:-pgsql}
+    ports:
+      - "${APP_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'exit(@file_get_contents(\"http://127.0.0.1/robots.txt\") === false ? 1 : 0);'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
