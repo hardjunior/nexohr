@@ -1,7 +1,6 @@
 User-agent: *
 Allow: /
-Allow: /create-account/
-Allow: /login/
 Disallow: /app/
+Disallow: /supabase/
 
 Sitemap: https://nexohr.pt/sitemap.xml
