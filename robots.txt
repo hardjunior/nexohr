@@ -3,4 +3,30 @@ Allow: /
 Disallow: /app/
 Disallow: /supabase/
 
+# Acesso explícito para motores de pesquisa e assistentes de IA (GEO / ChatGPT)
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /app/
+Disallow: /supabase/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /app/
+Disallow: /supabase/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /app/
+Disallow: /supabase/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /app/
+Disallow: /supabase/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /app/
+Disallow: /supabase/
+
 Sitemap: https://nexohr.pt/sitemap.xml

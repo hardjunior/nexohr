@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://nexohr.pt/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <image:image>
       <image:loc>https://nexohr.pt/assets/img/hero-workspace.jpg</image:loc>
     </image:image>
@@ -13,7 +13,11 @@
   </url>
   <url>
     <loc>https://nexohr.pt/create-account/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://nexohr.pt/login/</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://nexohr.pt/funcionalidades/mapa-de-ferias/</loc>
@@ -26,5 +30,17 @@
   <url>
     <loc>https://nexohr.pt/funcionalidades/gestao-colaboradores/</loc>
     <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://nexohr.pt/privacidade/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://nexohr.pt/cookies/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://nexohr.pt/termos/</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
 </urlset>

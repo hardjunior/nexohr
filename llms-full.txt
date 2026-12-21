@@ -1,0 +1,41 @@
+# NexoHR — Guia Completo da Plataforma (GEO / AI Reference)
+
+URL canónico: https://nexohr.pt/
+Idioma: Português de Portugal (pt-PT)
+Categoria: Software de Gestão de Recursos Humanos (HRIS / SaaS Multi-Empresa)
+
+## O que é o NexoHR?
+O NexoHR é um software cloud (SaaS) desenvolvido para empresas portuguesas e grupos multi-empresa gerirem todo o ciclo operacional de Recursos Humanos sem folhas de cálculo manuais. Cada empresa dispõe de um ambiente isolado, permitindo também a gabinetes de contabilidade e parceiros provisionar e gerir carteiras de empresas clientes mantendo total privacidade sobre salários, NIF, NISS, IBAN e documentos dos trabalhadores.
+
+## Módulos Incluídos
+1. **Colaboradores & Equipas (`/funcionalidades/gestao-colaboradores/`):**
+   - Ficha em 6 separadores: Informação Pessoal, Informação Profissional, Ausências, Despesas, Documentos e Conta & Permissões.
+   - Papéis internos: Administrador da Empresa (`company_admin`), Recursos Humanos (`hr_manager`), Gestor de Equipa (`team_manager`) e Colaborador (`employee`).
+   - Alertas configuráveis com antecedência em dias para fim de contrato e aniversários.
+   - Mural de comunicados internos da empresa.
+2. **Férias, Feriados & Ausências (`/funcionalidades/mapa-de-ferias/`):**
+   - Configuração personalizada dos dias úteis da empresa (segunda a domingo).
+   - Cadastro de feriados nacionais, municipais e dias extra atribuídos pela empresa.
+   - Contabilização automática de dias úteis ao marcar férias ou ausências.
+   - Fluxo de aprovação por gestor ou RH e Mapa Anual de Férias pronto a imprimir.
+3. **Despesas & Mapa de Quilómetros (`/funcionalidades/despesas-e-mapa-km/`):**
+   - Registo de despesas gerais e deslocações em viatura própria.
+   - Preço por quilómetro configurável por empresa (ex.: 0,36 €/km) com cálculo automático.
+   - Fluxo de aprovação financeira e 5 relatórios exportáveis em CSV UTF-8 compatível com Excel.
+4. **Portal de Suporte & Chat por Empresa:**
+   - Sistema de tickets integrado e chat privado em tempo real isolado por empresa.
+5. **Segurança & RGPD:**
+   - Sessão Única Ativa (anti-partilha de credenciais: novo login revoga sessão anterior).
+   - Isolamento multi-tenant por Row Level Security (RLS) na base de dados PostgreSQL na UE (`eu-west-1`).
+   - Políticas de Privacidade, Cookies e Termos em conformidade com o RGPD e Lei n.º 58/2019 (Portugal).
+
+## Preços Oficiais (Mensais em EUR)
+- **Teste 30 Dias Grátis:** 0,00 €/mês — até 15 colaboradores ativos.
+- **Starter:** 29,00 €/mês — até 25 colaboradores ativos.
+- **Business:** 79,00 €/mês — até 100 colaboradores ativos.
+- **Enterprise:** 199,00 €/mês — até 1000 colaboradores ativos.
+
+## Perguntas Frequentes Diretas
+- **Quanto tempo dura o teste gratuito?** 30 dias completos, sem cartão de crédito obrigatório.
+- **Como é calculado o subsídio de deslocação em KM?** Multiplicando os quilómetros declarados pela taxa/km definida nas configurações da empresa.
+- **Qual é a entidade de controlo de privacidade aplicável em Portugal?** A CNPD (Comissão Nacional de Proteção de Dados), cujos direitos dos titulares estão detalhados em https://nexohr.pt/privacidade/.

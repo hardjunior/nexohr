@@ -94,11 +94,18 @@
                 <label for="password">Palavra-passe (mín. 8 caracteres) *</label>
                 <input class="nx-input" id="password" type="password" name="password" minlength="8" required autocomplete="new-password">
             </div>
+            <div class="nx-field" style="font-size:13px;color:var(--color-text-secondary);">
+                <label style="display:flex;align-items:flex-start;gap:8px;font-weight:400;cursor:pointer;">
+                    <input type="checkbox" id="accept_rgpd" name="accept_rgpd" required style="margin-top:3px;">
+                    <span>Li e aceito os <a href="/termos/" target="_blank" rel="noopener">Termos e Condições</a> e a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade (RGPD)</a>. *</span>
+                </label>
+            </div>
             <button id="register-btn" type="submit" class="nx-btn nx-btn-amber" style="width:100%;padding:12px;">Criar Empresa</button>
         </form>
 
-        <div style="margin-top:16px;display:flex;justify-content:space-between;font-size:13px;color:var(--color-text-secondary);">
+        <div style="margin-top:16px;display:flex;justify-content:space-between;font-size:13px;color:var(--color-text-secondary);flex-wrap:wrap;gap:8px;">
             <span>Já tem conta? <a href="/login/">Entrar aqui</a></span>
+            <span><a href="/privacidade/">Privacidade</a> • <a href="#" data-open-cookie-prefs>Cookies</a></span>
             <a href="/">← Página Inicial</a>
         </div>
     </div>
@@ -106,6 +113,7 @@
 
 <script src="/assets/js/supabase.min.js"></script>
 <script src="/assets/js/nexohr-core.js"></script>
+<script src="/assets/js/nexohr-consent.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
     const core = window.NexoCore;
@@ -118,7 +126,9 @@ document.addEventListener('DOMContentLoaded', async function () {
     const priceLabel = document.getElementById('selected-plan-price');
     const instructionsBox = document.getElementById('billing-instructions-box');
     const submitBtn = document.getElementById('register-btn');
-    const selectedPlan = new URLSearchParams(window.location.search).get('plan') || '1';
+    const selectedPlan = new URLSearchParams(window.location.search).get('plan')
+        || new URLSearchParams((window.location.hash || '').replace(/^#/, '')).get('plan')
+        || '1';
 
     let plansCache = [
         { id: 1, name: 'Teste 30 Dias Grátis', price_monthly: 0, max_employees: 15, stripe_payment_link: null },
@@ -211,6 +221,11 @@ document.addEventListener('DOMContentLoaded', async function () {
 
         if (!companyName || !adminName || !email || password.length < 8) {
             core.renderAlert(alertBox, 'danger', 'Preencha todos os campos obrigatórios (palavra-passe mínima de 8 caracteres).');
+            return;
+        }
+        const acceptRgpd = document.getElementById('accept_rgpd');
+        if (acceptRgpd && !acceptRgpd.checked) {
+            core.renderAlert(alertBox, 'danger', 'É necessário aceitar os Termos e Condições e a Política de Privacidade (RGPD).');
             return;
         }
 

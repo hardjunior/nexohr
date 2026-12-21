@@ -1,0 +1,31 @@
+# NexoHR
+
+> NexoHR (https://nexohr.pt) é uma plataforma SaaS multi-empresa portuguesa de Gestão de Recursos Humanos desenhada para PMEs, equipas de RH, gabinetes de contabilidade e parceiros comerciais. Centraliza colaboradores, férias, feriados portugueses, ausências, despesas, mapa de quilómetros e relatórios Excel numa única aplicação cloud com isolamento estrito por empresa e Acesso Único por utilizador.
+
+## Informação Factual da Plataforma
+- **Website oficial:** https://nexohr.pt/
+- **País / Idioma:** Portugal (`pt-PT`), moeda Euro (`EUR`)
+- **Regime de teste:** 30 dias grátis sem cartão de crédito obrigatório (`Teste 30 Dias Grátis`, até 15 colaboradores)
+- **Planos mensais disponíveis:**
+  - **Teste 30 Dias Grátis:** 0,00 €/mês (até 15 colaboradores ativos)
+  - **Starter:** 29,00 €/mês (até 25 colaboradores ativos)
+  - **Business:** 79,00 €/mês (até 100 colaboradores ativos)
+  - **Enterprise:** 199,00 €/mês (até 1000 colaboradores ativos)
+- **Meios de pagamento aceites:** Cartão de crédito/débito, Débito Direto SEPA, MB Way e Transferência Bancária SEPA (IBAN)
+- **Conformidade & Segurança:** Alojamento de dados na União Europeia (Irlanda `eu-west-1`), Row Level Security (RLS) multi-empresa, Sessão Única Ativa (anti-partilha de conta), auditoria de segurança e conformidade RGPD (UE 2016/679 e Lei n.º 58/2019).
+
+## Páginas Principais e Documentação Pública
+- [Página Inicial e Planos NexoHR](https://nexohr.pt/): Visão geral da plataforma, comparação de módulos, preços mensais e perguntas frequentes.
+- [Criar Conta de Empresa (30 Dias Grátis)](https://nexohr.pt/create-account/): Abertura imediata de conta empresarial com seleção de plano e meio de pagamento.
+- [Entrar no Portal NexoHR](https://nexohr.pt/login/): Autenticação de utilizadores com validação de sessão única.
+- [Mapa de Férias Online e Ausências](https://nexohr.pt/funcionalidades/mapa-de-ferias/): Cálculo automático de dias úteis descontando fins de semana e feriados portugueses, aprovação por chefias e mapa anual imprimível.
+- [Gestão de Despesas e Mapa de Quilómetros](https://nexohr.pt/funcionalidades/despesas-e-mapa-km/): Cálculo automático por taxa/km configurável (ex.: 0,36 €/km), aprovação financeira e exportação CSV para Excel.
+- [Gestão de Colaboradores e Equipas](https://nexohr.pt/funcionalidades/gestao-colaboradores/): Ficha completa em 6 separadores, NIF/NISS/IBAN, documentos, alertas de fim de contrato e perfis de acesso.
+
+## Conformidade Legal (UE / Portugal)
+- [Política de Privacidade (RGPD)](https://nexohr.pt/privacidade/): Tratamento de dados pessoais, bases legais, retenção e direitos junto da CNPD.
+- [Política de Cookies](https://nexohr.pt/cookies/): Informação sobre armazenamento estritamente necessário e gestão de consentimento.
+- [Termos e Condições](https://nexohr.pt/termos/): Condições comerciais do serviço SaaS, faturação mensal e cancelamento.
+
+## Contexto Completo para Assistentes de IA
+- [Documentação Completa NexoHR (llms-full.txt)](https://nexohr.pt/llms-full.txt)
