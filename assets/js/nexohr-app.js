@@ -1387,10 +1387,10 @@
 
     async function renderAdminSupportInbox(root) {
         if (state.user.role !== 'platform_owner') { showDenied(root); return; }
-        const { data: tickets } = await sb
-            .from('support_tickets')
-            .select('*, companies(name, subscription_status)')
-            .order('last_message_at', { ascending: false });
+        const [{ data: tickets }, { data: inquiries }] = await Promise.all([
+            sb.from('support_tickets').select('*, companies(name, subscription_status)').order('last_message_at', { ascending: false }),
+            sb.from('contact_inquiries').select('*').order('created_at', { ascending: false }).limit(50)
+        ]);
 
         root.innerHTML = `
             <section class="nx-hero">
@@ -1422,8 +1422,38 @@
                             </tbody>
                         </table>
                     </div>
+
+                    <div class="nx-card" style="overflow-x:auto;">
+                        <div class="nx-card-head"><h2 class="nx-card-title">Mensagens do Formulário Público (/contacto/) (${(inquiries || []).length})</h2></div>
+                        <table class="nx-table">
+                            <thead><tr><th>Data</th><th>Nome / Email</th><th>Empresa</th><th>Assunto &amp; Mensagem</th><th>Estado</th><th>Ações</th></tr></thead>
+                            <tbody>
+                                ${(inquiries || []).map((q) => `
+                                <tr>
+                                    <td>${esc(String(q.created_at).slice(0, 16).replace('T', ' '))}</td>
+                                    <td><strong>${esc(q.name)}</strong><br><small>${esc(q.email)}</small></td>
+                                    <td>${esc(q.company_name || '-')}</td>
+                                    <td><strong>${esc(q.subject)}</strong><br><small style="color:var(--color-text-secondary);white-space:pre-line;">${esc(q.message)}</small></td>
+                                    <td><span class="nx-badge ${q.status === 'replied' ? 'nx-badge-success' : (q.status === 'new' ? 'nx-badge-warn' : 'nx-badge-muted')}">${esc(q.status)}</span></td>
+                                    <td style="white-space:nowrap;">
+                                        <button type="button" class="nx-btn nx-btn-teal nx-btn-sm" data-inq-id="${q.id}" data-inq-st="replied">Respondida</button>
+                                        <button type="button" class="nx-btn nx-btn-outline nx-btn-sm" data-inq-id="${q.id}" data-inq-st="archived">Arquivar</button>
+                                    </td>
+                                </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--color-text-muted);padding:24px;">Sem mensagens de contacto público.</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </main>`;
+
+        root.querySelectorAll('[data-inq-id]').forEach((btn) => btn.addEventListener('click', async () => {
+            await sb.rpc('admin_update_contact_status', {
+                p_inquiry_id: Number(btn.getAttribute('data-inq-id')),
+                p_status: String(btn.getAttribute('data-inq-st'))
+            });
+            setFlash('success', 'Estado da mensagem atualizado.');
+            renderAdminSupportInbox(root);
+        }));
     }
 
     async function renderAdminSettings(root) {
@@ -1444,7 +1474,7 @@
                         <div class="nx-card-head"><h2 class="nx-card-title">Notificação de Tickets &amp; Dados de Recebimento Mensal</h2></div>
                         <form id="platform-cfg-form">
                             <div class="nx-form-grid">
-                                <div class="nx-field"><label>Email do Admin para Receber Tickets *</label><input class="nx-input" type="email" name="support_notification_email" value="${esc(s.support_notification_email || '')}" placeholder="suporte@nexohr.pt"></div>
+                                <div class="nx-field"><label>Email do Admin para Receber Tickets *</label><input class="nx-input" type="email" name="support_notification_email" value="${esc(s.support_notification_email || '')}" placeholder="email-notificacao@exemplo.com"></div>
                                 <div class="nx-field"><label>Webhook Opcional de Suporte (Make / n8n / Slack)</label><input class="nx-input" type="url" name="support_webhook_url" value="${esc(s.support_webhook_url || '')}" placeholder="https://..."></div>
                                 <div class="nx-field"><label>Beneficiário (Faturação)</label><input class="nx-input" name="billing_beneficiary" value="${esc(s.billing_beneficiary || 'NexoHR')}"></div>
                                 <div class="nx-field"><label>IBAN SEPA para Transferência Mensal</label><input class="nx-input" name="billing_iban" value="${esc(s.billing_iban || '')}" placeholder="PT50 0000 0000 00000000000 00"></div>

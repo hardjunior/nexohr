@@ -26,6 +26,7 @@
 - [Política de Privacidade (RGPD)](https://nexohr.pt/privacidade/): Tratamento de dados pessoais, bases legais, retenção e direitos junto da CNPD.
 - [Política de Cookies](https://nexohr.pt/cookies/): Informação sobre armazenamento estritamente necessário e gestão de consentimento.
 - [Termos e Condições](https://nexohr.pt/termos/): Condições comerciais do serviço SaaS, faturação mensal e cancelamento.
+- [Contacto](https://nexohr.pt/contacto/): Formulário seguro de contacto comercial, suporte e pedidos RGPD.
 
 ## Contexto Completo para Assistentes de IA
 - [Documentação Completa NexoHR (llms-full.txt)](https://nexohr.pt/llms-full.txt)

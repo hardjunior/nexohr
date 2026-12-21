@@ -101,11 +101,11 @@ Por segurança, nenhuma senha vem fixa no código. Para criar a sua conta de **D
   Aponte o Webhook do Stripe para: `https://onwwrerrweltcronnzlz.supabase.co/functions/v1/stripe-webhook` (eventos: `checkout.session.completed`, `invoice.payment_succeeded`, `invoice.payment_failed`, `customer.subscription.deleted`).
 
 ### 6.2 Portal de Suporte (Tickets + Chat por Empresa + Email ao Admin)
-1. No painel Admin (`#/vendor/settings`), preencha **Email do Admin para Receber Tickets** (ex.: `suporte@nexohr.pt`) e/ou **Webhook Opcional**.
+1. No painel Admin (`#/vendor/settings`), preencha **Email do Admin para Receber Tickets** e/ou **Webhook Opcional**.
 2. Para envio automático de email via **Resend** (plano gratuito até 3.000 emails/mês), faça deploy da Edge Function incluída:
    ```bash
    supabase functions deploy notify-support-ticket --project-ref onwwrerrweltcronnzlz
-   supabase secrets set RESEND_API_KEY=re_... SUPPORT_FROM_EMAIL="NexoHR Suporte <suporte@nexohr.pt>" --project-ref onwwrerrweltcronnzlz
+   supabase secrets set RESEND_API_KEY=re_... SUPPORT_FROM_EMAIL="NexoHR <onboarding@resend.dev>" --project-ref onwwrerrweltcronnzlz
    ```
 3. Cada empresa possui o seu portal isolado em `#/company/support` e chat em tempo real por ticket em `#/company/support/{id}`; o administrador responde a partir de `#/vendor/support/{id}`.
 
